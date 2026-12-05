@@ -26,8 +26,17 @@ jobs:
           yes | "$SDKMANAGER" --licenses > /dev/null || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
 
+      - name: Install glslc
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslc || true
+          if ! command -v glslc > /dev/null; then
+            echo "$ANDROID_HOME/ndk/27.2.12479018/shader-tools/linux-x86_64" >> "$GITHUB_PATH"
+          fi
+
       - name: Bootstrap native sources
         run: |
+          which glslc || true
           bash scripts/bootstrap.sh
           bash scripts/build-opencl.sh
 
